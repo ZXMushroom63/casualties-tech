@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>C:U Fall Calculator</title>
     <style>
+        * {
+            font-family: monospace;
+        }
         #out {
             width: fit-content;
             padding: 8px;
@@ -15,8 +18,9 @@
 <body>
     <script src="game_code.js"></script>
     <span>Fall Cancel Item: </span><select id="preset">
-        <option value="0" selected>No Item</option>
-        <option value="12">Empty Mini-barrel</option>
+        <option value="0" selected>No Item (0u)</option>
+        <option value="3">Big Flesh Chunk (3u)</option>
+        <option value="12">Empty Mini-barrel (12u)</option>
     </select><br><br>
 
     <label for="ThrowForce">Throw Percentage: </label>
@@ -63,6 +67,9 @@
             document.querySelector("#out").innerText += "max vertical fall dist: " + results.rbPosition.y;
         }
         addEventListener("load", update);
+        document.querySelector("#preset").addEventListener("input", ()=>{
+            document.querySelector("input[name=ItemWeight]").value = document.querySelector("#preset").value;
+        });
         addEventListener("input", update);
     </script>
 </body>
