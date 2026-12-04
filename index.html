@@ -39,6 +39,14 @@
     <input value=0 type="number" name="NeuralBooster">
     <br>
 
+    <label for="TurbulentCrystal">Turbulent Crystals In Inv: </label>
+    <input value=0 type="number" name="TurbulentCrystal">
+    <br>
+
+    <label for="Encumberance">Encumberance Percentage: </label>
+    <input value=100.0 type="number" name="Encumberance">
+    <br>
+
     <label for="LegSpeedMult">Leg Speed Mult: </label>
     <input value=0.97 type="number" name="LegSpeedMult"><br>
     <small>LegSpeedMult usually sticks near ~0.97; gets lower or heigher depending on many factors</small>
@@ -67,13 +75,15 @@
         function update() {
             const results = simulate({
                 ThrowForce: getInput("ThrowForce") / 100.0,
+                Encumberance: getInput("Encumberance") / 100.0,
                 ItemWeight: getInput("ItemWeight"),
                 StrengthSkillLevel: Math.floor(getInput("StrengthSkillLevel")),
                 NeuralBooster: Math.floor(getInput("NeuralBooster")),
+                TurbulentCrystal: Math.floor(getInput("TurbulentCrystal")),
                 LegSpeedMult: getInput("LegSpeedMult"),
             });
             document.querySelector("#out").innerText = "";
-            document.querySelector("#out").innerText += "max vertical fall dist: " + results.rbPosition.y.toFixed(2) + '\n';
+            document.querySelector("#out").innerText += "max vertical fall dist: " + results.rbPosition.y.toFixed(2) + ' units\n';
             document.querySelector("#out").innerText += "fall duration: " + results.fallTime.toFixed(2) + ' seconds\n';
             document.querySelector("#out").innerText += "\n";
             document.querySelector("#out").innerText += "\n";

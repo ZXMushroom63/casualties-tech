@@ -40,6 +40,9 @@ function lerp(a, b, k) {
 function clamp(x, min, max) {
     return Math.min(max, Math.max(min, x));
 }
+function clamp01(x) {
+    return Math.min(1, Math.max(0, x));
+}
 function simulate(params) {
     const sim = Object.assign({
         GravityVec: new Vector2(0.0, -55.0), //can be affected by turbulent crystal. in u/s^2 (accel)
@@ -47,6 +50,8 @@ function simulate(params) {
         StrengthSkillLevel: 9,
         BaseJumpSpeed: 26, //body.jumpSpeed seems to be 26 base, 31.2 for neural booster x1, 37.44 for x2. seems to be 1.2x per neural booster use
         NeuralBooster: 0,
+        TurbulentCrystal: 0,
+        Encumberance: 0.0,
         LegSpeedMult: 0.97, //0.0 - 1.0. worsens the more injured you are, very complex to simulate so it will be hardcoded. also contains stimulant boosts, etc
         ItemWeight: 12, //item weight in in-game 'u'
     }, params || {});
@@ -54,7 +59,7 @@ function simulate(params) {
     const jumpSpeed = () => sim.BaseJumpSpeed * Math.pow(1.2, sim.NeuralBooster);
     // INFERRED FORMULA
 
-    const actualJumpSpeed = () => sim.LegSpeedMult * jumpSpeed() * 1.0; // assuming no liquid slip
+    const actualJumpSpeed = () => sim.LegSpeedMult * (1 - Math.pow(clamp01(sim.Encumberance), 2)) * jumpSpeed() * 1.0; // assuming no liquid slip
     // REFERENCE: public float actualJumpSpeed => legSpeedMult * jumpSpeed * Mathf.Clamp01(1.45f - liquidSlipTime);
 
     const STRFrom10 = () => Math.max(0, sim.StrengthSkillLevel - 10);
@@ -87,7 +92,7 @@ function simulate(params) {
         if (sim.ItemWeight <= 0) {
             return;
         }
-        const force = clamp(sim.ThrowForce, 0.0, 1.0);
+        const force = clamp01(sim.ThrowForce);
         const vector = ThrowVelocity(sim.ItemWeight, force);
         const vector2 = vector.scale(-1);
         vel.assign(vel.add(vector2.scale(0.25 * sim.ItemWeight)));
@@ -107,7 +112,7 @@ function simulate(params) {
     // }
 
     ApplyThrow(jbVelocity);
-    jbVelocity = jbVelocity.scale(-1).add(new Vector2(0, actualJumpSpeed()));
+    jbVelocity = jbVelocity.scale(-1).add(new Vector2(0, actualJumpSpeed() * Math.pow(1.44, sim.TurbulentCrystal)));
 
     // And finally, the simulation. using a 60fps sim to try to account for some floating point errors
     const DELTATIME = 1/60;
