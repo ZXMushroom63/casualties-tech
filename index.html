@@ -4,8 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>C:U Fall Calculator</title>
+    <style>
+        #out {
+            width: fit-content;
+            padding: 8px;
+            border: 1px solid grey;
+        }
+    </style>
 </head>
 <body>
     <script src="game_code.js"></script>
+    <span>Fall Cancel Item: </span><select id="preset">
+        <option value="0" selected>No Item</option>
+        <option value="12">Empty Mini-barrel</option>
+    </select><br><br>
+
+    <label for="ThrowForce">Throw Percentage: </label>
+    <input value=100.0 type="number" name="ThrowForce">
+    <br>
+
+    <label for="ItemWeight">Thrown Item Weight: </label>
+    <input value=0 type="number" name="ItemWeight">
+    <br>
+
+    <label for="StrengthSkillLevel">Strength Skill Level: </label>
+    <input value=9 type="number" name="StrengthSkillLevel">
+    <br>
+
+    <label for="NeuralBooster">Neural Boosters Used: </label>
+    <input value=0 type="number" name="NeuralBooster">
+    <br>
+
+    <label for="LegSpeedMult">Leg Speed Mult: </label>
+    <input value=0.97 type="number" name="LegSpeedMult"><br>
+    <small>LegSpeedMult usually sticks near ~0.97; gets lower or heigher depending on many factors</small>
+    <br>
+    <br>
+    <div id="out"></div>
+
+    <script>
+        function getInput(name) {
+            let x = document.querySelector(`input[name=${name}]`).value;
+            x = parseFloat(x);
+            if (!isFinite(x)) {
+                x = 0;
+            }
+            return x;
+        }
+        function update() {
+            const results = simulate({
+                ThrowForce: getInput("ThrowForce") / 100.0,
+                ItemWeight: getInput("ItemWeight"),
+                StrengthSkillLevel: Math.floor(getInput("StrengthSkillLevel")),
+                NeuralBooster: Math.floor(getInput("NeuralBooster")),
+                LegSpeedMult: getInput("LegSpeedMult"),
+            });
+            document.querySelector("#out").innerText = "";
+            document.querySelector("#out").innerText += "max vertical fall dist: " + results.rbPosition.y;
+        }
+        addEventListener("load", update);
+        addEventListener("input", update);
+    </script>
 </body>
 </html>

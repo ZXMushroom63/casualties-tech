@@ -40,7 +40,7 @@ function simulate(params) {
     const sim = Object.assign({
         GravityVec: new Vector2(0.0, -55.0), //can be affected by turbulent crystal. in u/s^2 (accel)
         ThrowForce: 1.0, //0.0 - 1.0. based on how long the throw keybind is held down
-        StrengthSkillLevel: 12,
+        StrengthSkillLevel: 9,
         BaseJumpSpeed: 26, //body.jumpSpeed seems to be 26 base, 31.2 for neural booster x1, 37.44 for x2. seems to be 1.2x per neural booster use
         NeuralBooster: 0,
         LegSpeedMult: 0.97, //0.0 - 1.0. worsens the more injured you are, very complex to simulate so it will be hardcoded. also contains stimulant boosts, etc
@@ -54,7 +54,7 @@ function simulate(params) {
     // REFERENCE: public float actualJumpSpeed => legSpeedMult * jumpSpeed * Mathf.Clamp01(1.45f - liquidSlipTime);
 
     const STRFrom10 = () => Math.max(0, sim.StrengthSkillLevel - 10);
-    const itemThrowVec = (new Vector2(0.0, -1.0));
+    const itemThrowVec = (new Vector2(0.0, 1.0));
 
     const ThrowVelocity = (weight, force) => itemThrowVec.normalise().scale(
         actualJumpSpeed() * 2.5
@@ -104,8 +104,8 @@ function simulate(params) {
     let time = 0;
     let frame = 0;
     const FRAMES = [];
-    let threwItem = false;
-    const LETHAL_Y_THRESH = 0.0 - Math.Max(actualJumpSpeed() * 2.0, jumpSpeed() * 1.5);
+    let threwItem = sim.ItemWeight <= 0;
+    const LETHAL_Y_THRESH = Math.max(actualJumpSpeed() * 2.0, jumpSpeed() * 1.5);
     const LIMIT = 60; //60 second fall should be a good enough limit
     while (time <= LIMIT) {
         FRAMES.push({
@@ -135,5 +135,9 @@ function simulate(params) {
         frame++;
     }
 
-    console.log(`Maximum fall distance is: ${Math.abs(rbPosition.y)}`)
+    
+    console.log(`Maximum fall distance is: ${Math.abs(rbPosition.y)}`);
+    const out = {frames: FRAMES, rbPosition: rbPosition};
+    console.log(sim, out);
+    return out;
 }
