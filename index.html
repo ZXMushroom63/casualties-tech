@@ -64,7 +64,11 @@
                 LegSpeedMult: getInput("LegSpeedMult"),
             });
             document.querySelector("#out").innerText = "";
-            document.querySelector("#out").innerText += "max vertical fall dist: " + results.rbPosition.y;
+            document.querySelector("#out").innerText += "max vertical fall dist: " + results.rbPosition.y.toFixed(2) + '\n';
+            document.querySelector("#out").innerText += "fall duration: " + results.fallTime.toFixed(2) + ' seconds\n';
+            document.querySelector("#out").innerText += "\n";
+            document.querySelector("#out").innerText += "\n";
+            document.querySelector("#out").innerText += "jumpbind height: +" + results.maxJumpbugHeight.toFixed(2) + " units vertical\n";
         }
         addEventListener("load", update);
         document.querySelector("#preset").addEventListener("input", ()=>{

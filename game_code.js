@@ -10,6 +10,10 @@ class Vector2 {
     add(other) {
         return new Vector2(this.x + other.x, this.y + other.y);
     }
+    assign(other) {
+        this.x = other.x;
+        this.y = other.y;
+    }
     subtract(other) {
         return new Vector2(this.x - other.x, this.y - other.y);
     }
@@ -76,14 +80,17 @@ function simulate(params) {
     let rbVelocity = new Vector2(0.0, 0.0); //in u/s (vel)
     let rbPosition = new Vector2(0.0, 0.0); //in u (pos)
 
-    const ApplyThrow = () => {
+    let jbVelocity = new Vector2(0.0, 0.0); //in u/s (vel)
+    let jbPosition = new Vector2(0.0, 0.0); //in u (pos)
+
+    const ApplyThrow = (vel) => {
         if (sim.ItemWeight <= 0) {
             return;
         }
         const force = clamp(sim.ThrowForce, 0.0, 1.0);
         const vector = ThrowVelocity(sim.ItemWeight, force);
         const vector2 = vector.scale(-1);
-        rbVelocity = rbVelocity.add(vector2.scale(0.25 * sim.ItemWeight));
+        vel.assign(vel.add(vector2.scale(0.25 * sim.ItemWeight)));
     }
     // REFERENCE:
     // public void ThrowItem(float force = 1f)
@@ -99,6 +106,9 @@ function simulate(params) {
     //     }
     // }
 
+    ApplyThrow(jbVelocity);
+    jbVelocity = jbVelocity.scale(-1).add(new Vector2(0, actualJumpSpeed()));
+
     // And finally, the simulation. using a 60fps sim to try to account for some floating point errors
     const DELTATIME = 1/60;
     let time = 0;
@@ -107,6 +117,17 @@ function simulate(params) {
     let threwItem = sim.ItemWeight <= 0;
     const LETHAL_Y_THRESH = Math.max(actualJumpSpeed() * 2.0, jumpSpeed() * 1.5);
     const LIMIT = 60; //60 second fall should be a good enough limit
+    let maxJumpbugHeight = 0;
+    
+    while (time <= LIMIT) {
+        jbVelocity = jbVelocity.add(sim.GravityVec.scale(DELTATIME));
+        jbPosition = jbPosition.add(jbVelocity.scale(DELTATIME));
+        maxJumpbugHeight = Math.max(jbPosition.y, maxJumpbugHeight);
+        time += DELTATIME;
+        frame++;
+    }
+    time = 0;
+    frame = 0;
     while (time <= LIMIT) {
         FRAMES.push({
             time: time,
@@ -125,7 +146,7 @@ function simulate(params) {
                 break;
             } else {
                 threwItem = true;
-                ApplyThrow();
+                ApplyThrow(rbVelocity);
             }
         }
         
@@ -137,7 +158,7 @@ function simulate(params) {
 
     
     console.log(`Maximum fall distance is: ${Math.abs(rbPosition.y)}`);
-    const out = {frames: FRAMES, rbPosition: rbPosition};
+    const out = {frames: FRAMES, rbPosition: rbPosition, fallTime: time, maxJumpbugHeight: maxJumpbugHeight};
     console.log(sim, out);
     return out;
 }
