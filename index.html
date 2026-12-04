@@ -8,7 +8,7 @@
         * {
             font-family: monospace;
         }
-        #out {
+        #out, #jbind {
             width: fit-content;
             padding: 8px;
             border: 1px solid grey;
@@ -42,9 +42,18 @@
     <label for="LegSpeedMult">Leg Speed Mult: </label>
     <input value=0.97 type="number" name="LegSpeedMult"><br>
     <small>LegSpeedMult usually sticks near ~0.97; gets lower or heigher depending on many factors</small>
+    <!-- NOTE FOR TESTERS, YOU CAN USE UNITY EXPLOER'S C# CONSOLE TO FIND THE EXACT VALUE -->
+    <!-- Log(UnityEngine.Object.FindObjectOfType<Body>().legSpeedMult); -->
     <br>
     <br>
-    <div id="out"></div>
+    <div id="out"></div><br><br>
+    <div id="jbind">
+        <u>X-mouse button control jumpbind</u><br>
+        <small>note: copy everything, even the trailing space characters</small><br>
+        bind: <input readonly type="text" width="60vw" value="{OD}{RELEASE} {OD}{PRESS}t{OU}{PRESS} {OU}{WAITMS:32}{OU}{RELEASE}t{OU}{WAITMS:200}{RELEASE} "><br>
+        use send mode 6, "Repeatedly send while the button is down"<br><br>
+        Usage: Hold down to charge throw, then release to jump
+    </div>
 
     <script>
         function getInput(name) {
